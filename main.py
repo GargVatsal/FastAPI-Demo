@@ -26,11 +26,9 @@ def get_posts():
 
 @app.post('/posts', status_code=status.HTTP_201_CREATED)
 def create_posts(payload: Post):
-    post_dict = payload.model_dump()
-    post_dict["id"] = randrange(0, 100000)
-    posts.append(post_dict)
-    return {"data": post_dict}
-
+    posts = execute_db_query("""INSERT INTO posts (title, content, published) VALUES (%s, %s, %s) RETURNING *""",
+                     (payload.title, payload.content, payload.published))
+    return {"data": posts}
 
 @app.get("/posts/latest")
 def get_latest_post():

@@ -1,19 +1,6 @@
 from contextlib import contextmanager
 import psycopg
 
-posts = [
-    {
-        "title": "post 1",
-        "content": "this is post 1",
-        "id": 1
-    },
-    {
-        "title": "post 2",
-        "content": "this is post 2",
-        "id": 2
-    }
-]
-
 class Database:
 
     def __init__(self, connection_string):
@@ -35,7 +22,10 @@ class Database:
                 cursor.execute(query, param)
                 if cursor.description is not None:
                     self.dbheaders = [header.name for header in cursor.description]
-                return cursor.fetchall()
+                try:
+                    return cursor.fetchall()
+                except:
+                    return []
 
 
 def execute_db_query(*args):
@@ -43,8 +33,3 @@ def execute_db_query(*args):
     result = db.execute(*args)
     return result
 
-def get_all_posts():
-    return execute_db_query("""SELECT * FROM posts""")
-
-def get_post_by_id(id: int):
-    return next((post for post in posts if post.get("id") == id), None)
